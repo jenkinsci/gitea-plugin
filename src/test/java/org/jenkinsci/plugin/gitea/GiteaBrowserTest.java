@@ -63,18 +63,22 @@ class GiteaBrowserTest {
                 is(GITEA_URL + "/commit/396fc230a3db05c427737aa5c2eb7856ba72b05d"));
     }
 
+    // Gitea names the anchor of each file of a commit page "diff-" and the SHA-1 of its path
+
     @Test
-    void given__changeset__when__getDiffLink_first_file__then__fragment_1() throws Exception {
+    void given__changeset__when__getDiffLink_first_file__then__fragment_of_path() throws Exception {
         assertThat(instance.getDiffLink(
                 findPath(loadChangeSet("rawchangelog"), "src/main/java/hudson/plugins/git/browser/GithubWeb.java")
-        ).toString(), is(GITEA_URL + "/commit/396fc230a3db05c427737aa5c2eb7856ba72b05d#diff-1"));
+        ).toString(), is(GITEA_URL
+                + "/commit/396fc230a3db05c427737aa5c2eb7856ba72b05d#diff-60266305ccab19fed6f2cded4e587757a9a5d4a1"));
     }
 
     @Test
-    void given__changeset__when__getDiffLink_second_file__then__fragment_2() throws Exception {
+    void given__changeset__when__getDiffLink_second_file__then__fragment_of_path() throws Exception {
         assertThat(instance.getDiffLink(
                 findPath(loadChangeSet("rawchangelog"), "src/test/java/hudson/plugins/git/browser/GithubWebTest.java")
-        ).toString(), is(GITEA_URL + "/commit/396fc230a3db05c427737aa5c2eb7856ba72b05d#diff-2"));
+        ).toString(), is(GITEA_URL
+                + "/commit/396fc230a3db05c427737aa5c2eb7856ba72b05d#diff-3abb95ee851c8a9ebdaf7e1dcf35bdb33d0301dd"));
     }
 
     @Test
@@ -104,7 +108,8 @@ class GiteaBrowserTest {
     void given__path__when__getFileLink_deleted_file__then__file_link_points_to_diff() throws Exception {
         assertThat(instance.getFileLink(
                 findPath(loadChangeSet("rawchangelog-with-deleted-file"), "bar")
-        ).toString(), is(GITEA_URL + "/commit/fc029da233f161c65eb06d0f1ed4f36ae81d1f4f#diff-1"));
+        ).toString(), is(GITEA_URL
+                + "/commit/fc029da233f161c65eb06d0f1ed4f36ae81d1f4f#diff-62cdb7020ff920e5aa642c3d4066950dd1f01f4d"));
     }
 
     private GitChangeSet loadChangeSet(String resourceName) throws Exception {

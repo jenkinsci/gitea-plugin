@@ -35,6 +35,7 @@ import hudson.scm.RepositoryBrowser;
 import java.io.IOException;
 import java.net.URL;
 import net.sf.json.JSONObject;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jenkinsci.plugin.gitea.servers.GiteaServers;
 import org.kohsuke.stapler.DataBoundConstructor;
@@ -111,7 +112,7 @@ public class GiteaBrowser extends GitRepositoryBrowser {
      * Generates a diff link for the supplied path.
      * @param path the path.
      * @return the diff link.
-     * @throws IOException if there was an error parsing the index of the path from the changeset.
+     * @throws IOException if the link is not a valid URL.
      */
     private URL diffLink(Path path) throws IOException {
         return new URL(
@@ -121,7 +122,8 @@ public class GiteaBrowser extends GitRepositoryBrowser {
                         .fragment(UriTemplateBuilder.var("diff"))
                         .build()
                         .set("changeSet", path.getChangeSet().getId())
-                        .set("diff", "diff-" + (getIndexOfPath(path) + 1))
+                        // Gitea names the anchor of each file of a commit page after the SHA-1 of its path
+                        .set("diff", "diff-" + DigestUtils.sha1Hex(path.getPath()))
                         .expand()
         );
     }
