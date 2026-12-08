@@ -618,6 +618,10 @@ public class GiteaSCMSource extends AbstractGitSCMSource {
         if (revision instanceof PullRequestSCMRevision) {
             PullRequestSCMHead head = (PullRequestSCMHead) revision.getHead();
             try (GiteaConnection c = gitea().open()) {
+                if (giteaRepository == null) {
+                    listener.getLogger().format("Looking up repository %s/%s%n", repoOwner, repository);
+                    giteaRepository = c.fetchRepository(repoOwner, repository);
+                }
                 try (GiteaSCMSourceRequest request = new GiteaSCMSourceContext(null, SCMHeadObserver.none())
                         .withTraits(getTraits())
                         .newRequest(this, listener)) {
@@ -626,8 +630,9 @@ public class GiteaSCMSource extends AbstractGitSCMSource {
                     final GiteaVersion giteaVersion = c.fetchVersion();
                     final VersionNumber versionNumber = giteaVersion.getVersionNumber();
 
-                    if (!versionNumber.isOlderThan(READ_ACCESS_COLLABORATOR_LISTING_SUPPORT_MINIMUM_VERSION) ||
-                            giteaRepository.getPermissions().isAdmin()) {
+                    if (!versionNumber.isOlderThan(READ_ACCESS_COLLABORATOR_LISTING_SUPPORT_MINIMUM_VERSION)
+                            || (giteaRepository.getPermissions() != null
+                                    && giteaRepository.getPermissions().isAdmin())) {
                         request.setCollaboratorNames(
                                 c.fetchCollaborators(giteaRepository).stream().map(GiteaOwner::getUsername)
                                         .collect(Collectors.toSet()));
