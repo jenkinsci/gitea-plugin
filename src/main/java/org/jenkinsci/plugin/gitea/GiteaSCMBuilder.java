@@ -41,6 +41,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import jenkins.plugins.git.GitSCMBuilder;
+import jenkins.plugins.git.GitTagSCMHead;
 import jenkins.plugins.git.MergeWithGitSCMExtension;
 import jenkins.scm.api.SCMHead;
 import jenkins.scm.api.SCMRevision;
@@ -106,7 +107,9 @@ public class GiteaSCMBuilder extends GitSCMBuilder<GiteaSCMBuilder> {
             withRefSpec("+refs/pull/" + h.getId() + "/head:refs/remotes/@{remote}/" + head
                     .getName());
             repoUrl = repositoryUrl(h.getOriginOwner(), h.getOriginRepository());
-        } else if (head instanceof TagSCMHead) {
+        } else if (head instanceof GitTagSCMHead) {
+            // Not only our TagSCMHead: AbstractGitSCMSource.retrieve(String, ...) returns a plain GitTagSCMHead
+            // when a tag is looked up by name, for example by @Library('lib@tag').
             withRefSpec("+refs/tags/" + head.getName() + ":refs/tags/@{remote}/" + head.getName());
             repoUrl = repositoryUrl(repoOwner, repository);
         } else if (head instanceof ReleaseSCMHead) {
