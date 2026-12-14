@@ -214,8 +214,8 @@ public class GiteaAssetPublisher implements SimpleBuildStep, Describable<GiteaAs
                             throw cause instanceof IOException ? (IOException) cause : new IOException(cause);
                         }
                     } else {
-                        FileInputStream file = new FileInputStream(new File(workspace.getRemote(), workspacePath));
-                        try (GiteaConnection c = source.gitea().open()) {
+                        try (FileInputStream file = new FileInputStream(new File(workspace.getRemote(), workspacePath));
+                                GiteaConnection c = source.gitea().open()) {
                             c.createReleaseAttachment(
                                 source.getRepoOwner(), source.getRepository(), ((ReleaseSCMHead) head).getId(),
                                 new File(archivedPath).getName(), file);
