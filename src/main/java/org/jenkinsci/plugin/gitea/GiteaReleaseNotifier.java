@@ -70,7 +70,9 @@ public class GiteaReleaseNotifier {
 
             for (Run<?, ?>.Artifact artifact : build.getArtifacts()) {
                 VirtualFile file = build.getArtifactManager().root().child(artifact.relativePath);
-                c.createReleaseAttachment(repository, releaseId, artifact.getFileName(), file.open());
+                try (java.io.InputStream is = file.open()) {
+                    c.createReleaseAttachment(repository, releaseId, artifact.getFileName(), is);
+                }
                 listener.getLogger().format("[Gitea] Published asset from archived artifact %s%n", artifact.getFileName());
             }
         }
