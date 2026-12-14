@@ -362,8 +362,8 @@ public class GiteaSCMSource extends AbstractGitSCMSource {
                         String originOwner = p.getHead().getRepo().getOwner().getUsername();
                         String originRepository = p.getHead().getRepo().getName();
                         Set<ChangeRequestCheckoutStrategy> strategies = request.getPRStrategies(
-                                !StringUtils.equalsIgnoreCase(repoOwner, originOwner)
-                                        && StringUtils.equalsIgnoreCase(repository, originRepository)
+                                !(StringUtils.equalsIgnoreCase(repoOwner, originOwner)
+                                        && StringUtils.equalsIgnoreCase(repository, originRepository))
                         );
                         for (ChangeRequestCheckoutStrategy strategy : strategies) {
                             final PullRequestSCMHead head = new PullRequestSCMHead(
