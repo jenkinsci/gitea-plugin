@@ -194,8 +194,8 @@ public class GiteaPullSCMEvent extends AbstractGiteaSCMHeadEvent<GiteaPullReques
                 String originOwner = p.getHead().getRepo().getOwner().getUsername();
                 String originRepository = p.getHead().getRepo().getName();
                 Set<ChangeRequestCheckoutStrategy> strategies = request.getPRStrategies(
-                        !StringUtils.equalsIgnoreCase(source.getRepoOwner(), originOwner)
-                                && StringUtils.equalsIgnoreCase(source.getRepository(), originRepository)
+                        !(StringUtils.equalsIgnoreCase(source.getRepoOwner(), originOwner)
+                                && StringUtils.equalsIgnoreCase(source.getRepository(), originRepository))
                 );
                 for (ChangeRequestCheckoutStrategy strategy : strategies) {
                     PullRequestSCMHead h = new PullRequestSCMHead(
