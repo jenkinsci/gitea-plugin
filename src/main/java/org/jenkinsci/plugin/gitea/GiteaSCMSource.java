@@ -626,8 +626,11 @@ public class GiteaSCMSource extends AbstractGitSCMSource {
                     final GiteaVersion giteaVersion = c.fetchVersion();
                     final VersionNumber versionNumber = giteaVersion.getVersionNumber();
 
+                    if (giteaRepository == null) {
+                        giteaRepository = c.fetchRepository(repoOwner, repository);
+                    }
                     if (!versionNumber.isOlderThan(READ_ACCESS_COLLABORATOR_LISTING_SUPPORT_MINIMUM_VERSION) ||
-                            giteaRepository.getPermissions().isAdmin()) {
+                            (giteaRepository.getPermissions() != null && giteaRepository.getPermissions().isAdmin())) {
                         request.setCollaboratorNames(
                                 c.fetchCollaborators(giteaRepository).stream().map(GiteaOwner::getUsername)
                                         .collect(Collectors.toSet()));
