@@ -41,17 +41,17 @@ public class GiteaReleaseNotifier {
     public static void publishArtifacts(Run<?, ?> build, TaskListener listener)
             throws IOException, InterruptedException {
 
+        final SCMSource s = SCMSource.SourceByItem.findSource(build.getParent());
+        if (!(s instanceof GiteaSCMSource)) {
+            return;
+        }
+
         if (build.getResult() != Result.SUCCESS) {
             // do not push assets when the pipeline wasn't a success
             listener.getLogger().format("[Gitea] do not publish assets due to build being non-Successfully%n");
             return;
         }
 
-        final SCMSource s = SCMSource.SourceByItem.findSource(build.getParent());
-        if (!(s instanceof GiteaSCMSource)) {
-            listener.getLogger().format("[Gitea] do not publish assets due to source being no GiteaSCMSource%n");
-            return;
-        }
         final GiteaSCMSource source = (GiteaSCMSource) s;
         if (!new GiteaSCMSourceContext(null, SCMHeadObserver.none())
                 .withTraits(source.getTraits())

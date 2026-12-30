@@ -152,6 +152,11 @@ public class GiteaAssetPublisher implements SimpleBuildStep, Describable<GiteaAs
     public void perform(Run<?, ?> build, FilePath workspace, Launcher launcher, TaskListener listener)
             throws InterruptedException, IOException {
 
+        final SCMSource s = SCMSource.SourceByItem.findSource(build.getParent());
+        if (!(s instanceof GiteaSCMSource)) {
+            return;
+        }
+
         if(assets.length()==0) {
             throw new AbortException(Messages.GiteaAssetPublisher_NoIncludes());
         }
@@ -162,11 +167,6 @@ public class GiteaAssetPublisher implements SimpleBuildStep, Describable<GiteaAs
             return;
         }
 
-        final SCMSource s = SCMSource.SourceByItem.findSource(build.getParent());
-        if (!(s instanceof GiteaSCMSource)) {
-            listener.getLogger().println("Did not publish gitea release assets due to source being no GiteaSCMSource");
-            return;
-        }
         final GiteaSCMSource source = (GiteaSCMSource) s;
         final SCMHead head = SCMHead.HeadByItem.findHead(build.getParent());
         if (head == null || !(head instanceof ReleaseSCMHead)) {
